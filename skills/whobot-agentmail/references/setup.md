@@ -1,4 +1,6 @@
-# 接入飞书公共邮箱
+# 用 WhoBot 的配置自建 AgentMail
+
+WhoBot 的 `agentmail@whobot.com` 使用飞书公共邮箱和 Himalaya。下面以 `agent@example.com` 为例，将同一套配置接到你自己的域名和邮箱。
 
 ## 先在终端预览一封邮件
 

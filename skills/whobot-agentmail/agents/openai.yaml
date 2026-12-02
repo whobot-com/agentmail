@@ -1,4 +1,4 @@
 interface:
   display_name: "WhoBot AgentMail Skill"
-  short_description: "用飞书公共邮箱处理团队来信、跟进商务询价并起草中英文回复"
-  default_prompt: "用 $whobot-agentmail 找出最近五封来信中需要跟进的询价，起草回复给我看。"
+  short_description: "了解如何给 WhoBot 官方 Agent 邮箱写信，或复用其配置自建团队邮箱"
+  default_prompt: "用 $whobot-agentmail 从我的邮箱起草一封给 WhoBot 的邮件，询问 Agent 接入方式。"
