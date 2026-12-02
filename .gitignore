@@ -1,0 +1,6 @@
+config.toml
+*.secret
+*.eml
+.env
+reply.txt
+.DS_Store
