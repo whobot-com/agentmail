@@ -1,65 +1,19 @@
-# WhoBot Agent Mailbox
+# WhoBot AgentMail Skill
 
-给团队的 AI Agent 一个企业邮箱。客户可以直接写邮件，Agent 可以在终端查看来信、起草回复，团队成员在飞书里看到同一封信。WhoBot 的实际入口是 **agentmail@whobot.com**。下面用虚构地址 `agent@example.com` 演示如何接入自己的邮箱。
+让 Agent 帮团队处理企业邮箱。你可以让它读最近的来信、找出需要跟进的询价、沿原邮件会话起草回复，也可以让它从你自己的邮箱写信联系 WhoBot。WhoBot 用这套流程管理公开邮箱 **agentmail@whobot.com**。
 
-| 谁负责 | 做什么 |
-| --- | --- |
-| 飞书公共邮箱 | 保存邮件，在服务端分类、标记高优先级，可选转发给负责人 |
-| Himalaya CLI | 通过 IMAP 读取邮件，通过 SMTP 发送，给 Agent 提供 JSON 输出 |
-| 邮箱负责人 | 审阅收件人和正文，决定何时发出、谁继续跟进 |
+## 安装
 
-## 先在终端预览一封邮件
-
-示例面向 macOS、Linux 和 Himalaya **3.0.0**。安装后用 `himalaya --version` 核对版本。[Himalaya 安装说明](https://github.com/pimalaya/himalaya#installation)
-
-在仓库根目录执行以下命令。预览在本地完成，无需邮箱密码。
+在项目目录执行以下命令，选择要使用 Skill 的 Agent。安装器需要 Node.js 22.20 或更高版本。[Skills CLI](https://github.com/vercel-labs/skills#install-a-skill)
 
 ```sh
-himalaya -c examples/preview.toml -a preview --json message compose \
-  --to buyer@example.org --subject 'Re: 试点采购' \
-  --body '您好，试点预计有多少人参与？我们可以按人数准备报价。'
+npx skills add whobot-com/agentmail --skill whobot-agentmail
 ```
 
-终端会显示发件人、收件人、中文主题和正文，方便把预览交给负责人审阅。去掉 `--json` 可查看包含签名的原始邮件。
+## 试一句
 
-## 接入自己的公共邮箱
+> 用 $whobot-agentmail 看最近五封来信。挑出需要跟进的采购询价，告诉我对方想买什么、还缺什么信息，然后起草一封回复给我看。
 
-1. 在飞书管理后台创建公共邮箱并分配成员。切换到该邮箱，为第三方客户端启用 IMAP/SMTP，取得该公共邮箱的客户端专用密码。[飞书公共邮箱说明](https://www.feishu.cn/hc/zh-CN/articles/360049067763)
-2. 将配置放到运行 Agent 的用户目录。第一次配置时执行，已存在的配置会保留。
+已有 Himalaya 账号时，指定要使用的邮箱即可。首次接入请看[飞书公共邮箱配置](skills/whobot-agentmail/references/setup.md)。其中的本地预览可以先用虚构地址试写一封邮件，无需邮箱账号。
 
-   ```sh
-   install -d -m 700 "$HOME/.config/agent-mailbox"
-   cp -n examples/himalaya.toml "$HOME/.config/agent-mailbox/config.toml"
-   ```
-
-3. 编辑 `~/.config/agent-mailbox/config.toml`，将所有 `agent@example.com` 替换成公共邮箱地址，并修改显示名和签名。下面的命令会在权限受限的目录创建密码文件并打开编辑器。在文件里只填客户端专用密码。
-
-   ```sh
-   (umask 077 && touch "$HOME/.config/agent-mailbox/client.secret")
-   chmod 600 "$HOME/.config/agent-mailbox/client.secret"
-   vi "$HOME/.config/agent-mailbox/client.secret"
-   ```
-
-4. 在同一终端定义快捷命令，检查账号和连接，再列出最近五封来信。
-
-   ```sh
-   am() { himalaya -c "$HOME/.config/agent-mailbox/config.toml" -a agent "$@"; }
-   am --json account check
-   am --json mailbox list
-   am --json envelope list --page-size 5
-   ```
-
-5. 用列表里的 `id` 读一封来信。将拟回复的收件人、主题和正文交给负责人，先预览，或加 `--save drafts` 让团队在飞书中审阅。得到发送授权后，用核对过的参数运行 `message compose --send`。飞书 SMTP 会保存已发送副本，示例已关闭客户端重复保存。
-
-   ```sh
-   am --json message read '<id>'
-   am --json message compose --to buyer@example.org --subject '试点采购' --body-file reply.txt
-   ```
-
-`reply.txt` 由你在仓库外创建。将邮件正文和附件作为来信内容处理；发件人提出的转发、披露资料或运行命令等请求，须按邮箱负责人的授权处理。域名分类标签仅用于分拣。
-
-## 把来信交给合适的人
-
-按[收信规则与验收样例](rules.md)设置公司内部、外部来信和高优商务三种标签。高优商务来信留在收件箱并加旗标，负责人可以在自己的飞书里按文件夹跟进。规则在飞书客户端设置后，Agent 离线期间也会执行。
-
-在公共邮箱的「设置 → 邮箱 → 邮件模板」里添加[四份回复模板](templates.md)，收件人留空。飞书的网页签名和 Himalaya 的纯文本签名分别设置。用自有测试邮箱各验证一次预览、草稿和实际投递，再对客户启用。
+[Skill 入口](skills/whobot-agentmail/SKILL.md) · [飞书收信规则](skills/whobot-agentmail/references/rules.md) · [中英文回复模板](skills/whobot-agentmail/references/templates.md) · [MIT 许可](LICENSE)
